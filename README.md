@@ -1,5 +1,7 @@
 # goblin-stack
 
+<p align="center"><img src="assets/goblin-stack.webp" alt="goblin-stack: a goblin munching a potato" width="360"></p>
+
 A token-light fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT). Goblins are small, cheap, and get the job done. Its replies come in caveman talk.
 
 goblin-stack keeps pstack's engineering principles and its writing rules. It cuts most of the process that spends tokens without changing the result.
