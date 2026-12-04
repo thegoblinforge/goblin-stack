@@ -6,6 +6,17 @@ A token-light fork of [pstack](https://github.com/cursor/plugins/tree/main/pstac
 
 goblin-stack keeps pstack's engineering principles and its writing rules. It cuts most of the process that spends tokens without changing the result.
 
+## How it compares
+
+| | goblin-stack | pstack |
+| --- | --- | --- |
+| Skill text loaded per feature task | ~16KB | ~58KB |
+| Cost, 3 tasks on Sonnet 5.5 | **$0.66** | $0.86 |
+| Speed | ~25% faster | baseline |
+| Quality checks passed | 12 of 12 | 12 of 12 |
+
+This is one small test: one run per task on a small Python CLI fixture, so treat the numbers as a rough guide, not a verdict. Details are in [Measured cost](#measured-cost).
+
 ## Who it's for
 
 goblin-stack is for people on a budgeted subscription, such as Claude Pro, who hit usage limits and want every token to count. If you have a large plan or pay per token without a cap, pstack's heavier process may be worth its cost to you.
