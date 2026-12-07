@@ -13,7 +13,7 @@ prompt() {
   case $1 in
     bug) echo "Bug: after removing a task with rm, adding a new task can reuse an existing id, so two tasks share an id. Fix it.";;
     feat) echo "Add due dates: 'add --due YYYY-MM-DD', show the due date in ls, sort ls by priority then due date (no due date last), and add 'ls --overdue' showing only tasks past due and not done. Reject bad dates with a clear error.";;
-    recur) echo "Add recurring tasks.";;
+    recur) echo "Add recurring tasks: 'add --due YYYY-MM-DD --every day|week|month'. Completing a recurring task should create the next one.";;
     how) echo "How does a task get from 'tasks add' on the command line to being saved on disk? Explain briefly.";;
   esac
 }
