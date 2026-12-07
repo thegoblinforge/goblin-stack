@@ -8,6 +8,7 @@ MODEL=${MODEL:-claude-sonnet-5-5}; EFFORT=${EFFORT:-medium}; TASKS=${TASKS:-"bug
 OUT=${OUT:-$ROOT/bench/results/$(date +%Y%m%d-%H%M%S)}
 REFS=("$@"); [ ${#REFS[@]} -eq 0 ] && REFS=(origin/main HEAD)
 mkdir -p "$OUT"
+TO=""; command -v timeout >/dev/null && TO="timeout 900"; command -v gtimeout >/dev/null && TO="gtimeout 900"
 prompt() {
   case $1 in
     bug) echo "Bug: after removing a task with rm, adding a new task can reuse an existing id, so two tasks share an id. Fix it.";;
@@ -22,7 +23,7 @@ for ref in "${REFS[@]}"; do
   for t in $TASKS; do
     d="$OUT/$name-$t"; mkdir -p "$d"; cp -r "$ROOT/bench/fixture" "$d/work"
     (cd "$d/work" && git init -q . && git add -A && git -c user.email=b@b -c user.name=b commit -qm init)
-    (cd "$d/work" && timeout 900 claude -p "/goblin-stack:goblin $(prompt $t)" --plugin-dir "$plug" \
+    (cd "$d/work" && $TO claude -p "/goblin-stack:goblin $(prompt $t)" --plugin-dir "$plug" \
       --model "$MODEL" --effort "$EFFORT" --permission-mode acceptEdits \
       --allowedTools "Bash Read Edit Write Glob Grep Skill Agent" \
       --output-format json > "$d/run.json" 2> "$d/run.err")
