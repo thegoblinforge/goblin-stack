@@ -71,11 +71,12 @@ def check_vague(w, run):
             "answer states what it chose": any(k in ans for k in ("assum", "chose", "decid", "interpret"))}
 
 CHECKS = {"vague": check_vague, "recur": check_recur, "bug": check_bug, "feat": check_feat, "how": check_how}
+agg = collections.defaultdict(list)
 rows, tot = [], collections.defaultdict(lambda: [0.0, 0.0, 0, 0, 0])
 for d in sorted(os.listdir(out)):
     p = os.path.join(out, d)
     if not os.path.exists(os.path.join(p, "run.json")): continue
-    variant, task = d.rsplit("-", 1)
+    variant, task = d.rsplit("-", 1); variant = variant.split("@")[0]
     run, skills, wrote_spec = {}, [], False
     try:
         for line in open(os.path.join(p, "run.json")):
@@ -93,6 +94,7 @@ for d in sorted(os.listdir(out)):
         err = open(os.path.join(p, "run.err")).read()[:120].replace("\n", " ") if os.path.exists(os.path.join(p, "run.err")) else ""
         rows.append((variant, task, 0, 0, "-", "-", "-", "RUN FAILED " + (run.get("result") or err or "see run.err")[:120]))
         continue
+    open(os.path.join(p, "answer.md"), "w").write(run.get("result") or "")
     res = CHECKS[task](os.path.join(p, "work"), run)
     ok = sum(res.values())
     used = []
@@ -100,9 +102,15 @@ for d in sorted(os.listdir(out)):
     cost, ms = run.get("total_cost_usd") or 0, run.get("duration_ms") or 0
     rows.append((variant, task, cost, ms / 1000, run.get("num_turns"), f"{ok}/{len(res)}", "yes" if spec_ran else "no",
                  ", ".join(k for k, v in res.items() if not v)))
+    agg[(variant, task)].append((cost, ms / 1000, run.get("num_turns") or 0, ok, len(res), spec_ran))
     t = tot[variant]; t[0] += cost; t[1] += ms / 1000; t[2] += ok; t[3] += len(res)
 print("| variant | task | cost $ | secs | turns | checks | spec.md written | failed |\n|---|---|---|---|---|---|---|---|")
 for r in rows: print(f"| {r[0]} | {r[1]} | {r[2]:.3f} | {r[3]:.0f} | {r[4]} | {r[5]} | {r[6]} | {r[7]} |")
+if any(len(v) > 1 for v in agg.values()):
+    print("\nAverages over repeated runs:\n\n| variant | task | n | mean cost $ | mean secs | mean turns | mean checks | spec rate |\n|---|---|---|---|---|---|---|---|")
+    for (v, t), xs in sorted(agg.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        n = len(xs); m = lambda i: sum(x[i] for x in xs) / n
+        print(f"| {v} | {t} | {n} | {m(0):.3f} | {m(1):.0f} | {m(2):.1f} | {m(3):.1f}/{xs[0][4]} | {sum(x[5] for x in xs)}/{n} |")
 print("\n| variant | total cost $ | total secs | checks passed |\n|---|---|---|---|")
 for v, t in tot.items(): print(f"| {v} | {t[0]:.3f} | {t[1]:.0f} | {t[2]}/{t[3]} |")
 print("\nOne run per task per variant. Cost is the CLI's `total_cost_usd`. Treat as a rough guide.")

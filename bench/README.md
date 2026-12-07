@@ -5,6 +5,7 @@ Rerunnable cost and quality check for goblin-stack changes.
 ```bash
 bench/run.sh                    # compares origin/main vs HEAD
 bench/run.sh v0.5.0 HEAD        # any refs; each ref's plugin is checked out in a temp worktree
+RUNS=3 bench/run.sh               # repeat each task 3 times; the report adds averages
 MODEL=claude-haiku-5-5 EFFORT=low TASKS="bug how" bench/run.sh
 ```
 
@@ -14,4 +15,4 @@ Needs `claude` CLI logged in, `python3`, `git`. About 6 runs, roughly $1-2 and 1
 
 **What is checked** (`report.py`, no model involved): tests pass, the bug repro or feature behaviour works, a regression test was added, the answer names the right files. It also shows whether `.goblin/spec.md` was written.
 
-Results land in `bench/results/<timestamp>/` (gitignored) with `report.md`. One run per task is noisy: rerun before trusting a small difference, and check that the `base` row is not simply on a warm cache.
+Results land in `bench/results/<timestamp>/` (gitignored) with `report.md`. Single runs swing 20-40% in cost and turns, so use `RUNS=3` or more to compare. Each run's final answer is saved as `answer.md`. One run per task is noisy: rerun before trusting a small difference, and check that the `base` row is not simply on a warm cache.

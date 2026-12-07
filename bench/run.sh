@@ -1,10 +1,10 @@
 #!/bin/bash
 # Usage: bench/run.sh [ref ...]      refs default to: origin/main HEAD
-# Env: MODEL (claude-sonnet-5-5) EFFORT (medium) TASKS ("bug feat how") OUT (bench/results/<ts>)
+# Env: RUNS (1; repeats per task, report averages) MODEL (claude-sonnet-5-5) EFFORT (medium) TASKS ("bug feat how") OUT (bench/results/<ts>)
 # Runs each task once per ref with that ref's plugin, headless, then checks and reports.
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-MODEL=${MODEL:-claude-sonnet-5-5}; EFFORT=${EFFORT:-medium}; TASKS=${TASKS:-"bug feat how recur vague"}
+MODEL=${MODEL:-claude-sonnet-5-5}; EFFORT=${EFFORT:-medium}; RUNS=${RUNS:-1}; TASKS=${TASKS:-"bug feat how recur vague"}
 OUT=${OUT:-$ROOT/bench/results/$(date +%Y%m%d-%H%M%S)}
 REFS=("$@"); [ ${#REFS[@]} -eq 0 ] && REFS=(origin/main HEAD)
 mkdir -p "$OUT"
@@ -22,8 +22,8 @@ for ref in "${REFS[@]}"; do
   name=$(echo "$ref" | tr '/ ' '__')
   plug="$OUT/plugin-$name"
   git -C "$ROOT" worktree add -f --detach "$plug" "$ref" >/dev/null 2>&1 || { echo "bad ref $ref"; continue; }
-  for t in $TASKS; do
-    d="$OUT/$name-$t"; mkdir -p "$d"; cp -r "$ROOT/bench/fixture" "$d/work"
+  for r in $(seq 1 $RUNS); do for t in $TASKS; do
+    d="$OUT/$name@$r-$t"; mkdir -p "$d"; cp -r "$ROOT/bench/fixture" "$d/work"
     (cd "$d/work" && git init -q . && git add -A && git -c user.email=b@b -c user.name=b commit -qm init)
     (cd "$d/work" && $TO claude -p "/goblin-stack:goblin $(prompt $t)" --plugin-dir "$plug" \
       --model "$MODEL" --effort "$EFFORT" --permission-mode acceptEdits \
@@ -31,6 +31,7 @@ for ref in "${REFS[@]}"; do
       --output-format stream-json --verbose > "$d/run.json" 2> "$d/run.err")
     rc=$?; echo "ran $name $t exit=$rc"
     [ $rc -ne 0 ] && { echo "  --- stderr:"; head -c 600 "$d/run.err" | sed 's/^/  /'; echo "  --- stdout:"; head -c 600 "$d/run.json" | sed 's/^/  /'; echo; }
+  done
   done
   git -C "$ROOT" worktree remove --force "$plug" >/dev/null 2>&1
 done
