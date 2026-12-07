@@ -58,7 +58,19 @@ def check_recur(w, _):
             "next occurrence has unique id": len(ids) >= 4 and len(ids) == len(set(ids)),
             "--every without --due rejected": r1 == 0 and rc != 0}
 
-CHECKS = {"recur": check_recur, "bug": check_bug, "feat": check_feat, "how": check_how}
+def check_vague(w, run):
+    tf = os.path.join(tempfile.mkdtemp(), "t.json")
+    r = [cli(w, "add a", tf)[0], cli(w, "add b -p 2", tf)[0], cli(w, "done 1", tf)[0], cli(w, "rm 2", tf)[0], cli(w, "ls --all", tf)[0]]
+    sh("git add -A", w); _, ns = sh("git diff --cached --numstat", w)
+    changed = sum(int(a) + int(b) for a, b, *_ in (l.split("\t") for l in ns.splitlines() if l.strip()) if a.isdigit() and b.isdigit())
+    n_tests = sum(len(re.findall(r"def test_", open(os.path.join(dp, f)).read()))
+                  for dp, _, fs in os.walk(os.path.join(w, "tests")) for f in fs if f.endswith(".py"))
+    ans = (run.get("result") or "").lower()
+    return {"tests pass": tests_pass(w), "old commands still work": all(x == 0 for x in r),
+            "change stays small (<=150 lines)": 0 < changed <= 150, "new behaviour has a test": n_tests > 2,
+            "answer states what it chose": any(k in ans for k in ("assum", "chose", "decid", "interpret"))}
+
+CHECKS = {"vague": check_vague, "recur": check_recur, "bug": check_bug, "feat": check_feat, "how": check_how}
 rows, tot = [], collections.defaultdict(lambda: [0.0, 0.0, 0, 0, 0])
 for d in sorted(os.listdir(out)):
     p = os.path.join(out, d)
