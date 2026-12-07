@@ -10,7 +10,7 @@ MODEL=claude-haiku-5-5 EFFORT=low TASKS="bug how" bench/run.sh
 
 Needs `claude` CLI logged in, `python3`, `git`. About 6 runs, roughly $1-2 and 10-15 minutes on Sonnet 5.5.
 
-**What runs.** A tiny Python todo CLI (`fixture/`) and three tasks per ref: `bug` (id reused after `rm`), `feat` (due dates plus `ls --overdue`, large enough to trigger `spec`), `how` (explain the add-to-disk path). Each run is headless in a fresh copy of the fixture.
+**What runs.** A tiny Python todo CLI (`fixture/`) and four tasks per ref: `bug` (id reused after `rm`), `feat` (due dates plus `ls --overdue`, large enough to trigger `spec`), `how` (explain the add-to-disk path), `recur` (deliberately vague: "add recurring tasks"; checks month-end clamping, id uniqueness, rejection without a due date). Each run is headless in a fresh copy of the fixture.
 
 **What is checked** (`report.py`, no model involved): tests pass, the bug repro or feature behaviour works, a regression test was added, the answer names the right files. It also shows whether `.goblin/spec.md` was written.
 

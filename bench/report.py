@@ -43,7 +43,21 @@ def check_how(w, run):
     a = (run.get("result") or "").lower()
     return {k: k.lower() in a for k in ("cli.py", "core.add", "store.save", "json")}
 
-CHECKS = {"bug": check_bug, "feat": check_feat, "how": check_how}
+def check_recur(w, _):
+    tf = os.path.join(tempfile.mkdtemp(), "t.json")
+    r1, _o = cli(w, "add m --due 2024-01-31 --every month", tf)
+    cli(w, "add wk --due 2024-01-01 --every week", tf)
+    cli(w, "done 1", tf); cli(w, "done 2", tf)
+    _, ls = cli(w, "ls", tf)
+    try: ids = [x["id"] for x in json.load(open(tf))]
+    except Exception: ids = []
+    rc, _m = cli(w, "add bad --every day", tf)
+    return {"tests pass": tests_pass(w), "month end clamps (Jan 31 -> Feb 29)": "2024-02-29" in ls,
+            "week adds 7 days": "2024-01-08" in ls,
+            "next occurrence has unique id": len(ids) >= 4 and len(ids) == len(set(ids)),
+            "--every without --due rejected": r1 == 0 and rc != 0}
+
+CHECKS = {"recur": check_recur, "bug": check_bug, "feat": check_feat, "how": check_how}
 rows, tot = [], collections.defaultdict(lambda: [0.0, 0.0, 0, 0, 0])
 for d in sorted(os.listdir(out)):
     p = os.path.join(out, d)
@@ -71,10 +85,10 @@ for d in sorted(os.listdir(out)):
     used = []
     spec_ran = wrote_spec or os.path.exists(os.path.join(p, "work", ".goblin", "spec.md"))
     cost, ms = run.get("total_cost_usd") or 0, run.get("duration_ms") or 0
-    rows.append((variant, task, cost, ms / 1000, run.get("num_turns"), f"{ok}/{len(res)}", ("yes" if spec_ran else "no") + " [" + ",".join(skills) + "]",
+    rows.append((variant, task, cost, ms / 1000, run.get("num_turns"), f"{ok}/{len(res)}", "yes" if spec_ran else "no",
                  ", ".join(k for k, v in res.items() if not v)))
     t = tot[variant]; t[0] += cost; t[1] += ms / 1000; t[2] += ok; t[3] += len(res)
-print("| variant | task | cost $ | secs | turns | checks | spec [skills run] | failed |\n|---|---|---|---|---|---|---|---|")
+print("| variant | task | cost $ | secs | turns | checks | spec.md written | failed |\n|---|---|---|---|---|---|---|---|")
 for r in rows: print(f"| {r[0]} | {r[1]} | {r[2]:.3f} | {r[3]:.0f} | {r[4]} | {r[5]} | {r[6]} | {r[7]} |")
 print("\n| variant | total cost $ | total secs | checks passed |\n|---|---|---|---|")
 for v, t in tot.items(): print(f"| {v} | {t[0]:.3f} | {t[1]:.0f} | {t[2]}/{t[3]} |")
