@@ -51,6 +51,10 @@ for d in sorted(os.listdir(out)):
     variant, task = d.rsplit("-", 1)
     try: run = json.load(open(os.path.join(p, "run.json")))
     except Exception: run = {}
+    if not run or run.get("is_error") or not run.get("num_turns"):
+        err = open(os.path.join(p, "run.err")).read()[:120].replace("\n", " ") if os.path.exists(os.path.join(p, "run.err")) else ""
+        rows.append((variant, task, 0, 0, "-", "-", "-", "RUN FAILED " + (run.get("result") or err or "see run.err")[:120]))
+        continue
     res = CHECKS[task](os.path.join(p, "work"), run)
     ok = sum(res.values())
     used = []

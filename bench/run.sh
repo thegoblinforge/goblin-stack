@@ -26,7 +26,8 @@ for ref in "${REFS[@]}"; do
       --model "$MODEL" --effort "$EFFORT" --permission-mode acceptEdits \
       --allowedTools "Bash Read Edit Write Glob Grep Skill Agent" \
       --output-format json > "$d/run.json" 2> "$d/run.err")
-    echo "ran $name $t exit=$?"
+    rc=$?; echo "ran $name $t exit=$rc"
+    [ $rc -ne 0 ] && { echo "  --- stderr:"; head -c 600 "$d/run.err" | sed 's/^/  /'; echo "  --- stdout:"; head -c 600 "$d/run.json" | sed 's/^/  /'; echo; }
   done
   git -C "$ROOT" worktree remove --force "$plug" >/dev/null 2>&1
 done
