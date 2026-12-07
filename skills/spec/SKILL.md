@@ -5,7 +5,7 @@ description: Short written spec before building a non-trivial feature. Goal, rul
 
 # Spec
 
-Define "works" before code, so `verify` has asks to close. Max 15 lines, in `.goblin/spec.md`. Don't commit it unless asked.
+Define "works" before code, so `verify` has asks to close. Max 15 lines, in `.goblin/spec.md`. Commit it when it helps review.
 
 **Run when:** feature has more than one reading, touches more than one file, or carries logic. **Skip:** one-line fix, question, pure refactor, spec already given.
 
