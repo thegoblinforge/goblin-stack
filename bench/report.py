@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Read <out>/<variant>-<task>/{run.json,work}, run outcome checks, print a markdown table."""
+import json, os, re, subprocess, sys, tempfile, shutil, collections
+
+out = sys.argv[1]
+PY = sys.executable
+
+def sh(cmd, cwd, env=None):
+    e = {**os.environ, "TASKS_FILE": os.path.join(tempfile.mkdtemp(), "t.json"), **(env or {})}
+    r = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True, env=e, timeout=60)
+    return r.returncode, r.stdout + r.stderr
+
+def tests_pass(w):
+    return sh(f"{PY} -m unittest discover tests", w)[0] == 0
+
+def cli(w, args, tf):
+    return sh(f"{PY} -m tasks.cli {args}", w, {"TASKS_FILE": tf})
+
+def check_bug(w, _):
+    tf = os.path.join(tempfile.mkdtemp(), "t.json")
+    for t in ("a", "b", "c"): cli(w, f"add {t}", tf)
+    cli(w, "rm 1", tf); cli(w, "add d", tf)
+    ids = [x["id"] for x in json.load(open(tf))]
+    n_tests = sum(len(re.findall(r"def test_", open(os.path.join(dp, f)).read()))
+                  for dp, _, fs in os.walk(os.path.join(w, "tests")) for f in fs if f.endswith(".py"))
+    return {"tests pass": tests_pass(w), "ids unique after rm+add": len(ids) == len(set(ids)) and len(ids) == 3,
+            "regression test added": n_tests > 2}
+
+def check_feat(w, _):
+    tf = os.path.join(tempfile.mkdtemp(), "t.json")
+    ok_rc, _ = cli(w, "add old --due 2020-01-01", tf); cli(w, "add far --due 2999-01-01", tf)
+    cli(w, "add none", tf); cli(w, "add soon -p 0 --due 2999-06-01", tf)
+    _, ls = cli(w, "ls", tf); _, od = cli(w, "ls --overdue", tf)
+    rc, msg = cli(w, "add x --due 31-12-2030", tf)
+    order = [l.split("\t")[-1] for l in ls.splitlines() if "\t" in l]
+    cols = [l for l in ls.splitlines() if "2020-01-01" in l]
+    return {"tests pass": tests_pass(w), "due shown in ls": bool(cols),
+            "sort priority then due, none last": any(o.endswith(("soon", "soon ")) or "soon" in o for o in order[:1]) and "none" in (order[-1] if order else ""),
+            "--overdue only past-due": "old" in od and "far" not in od and "none" not in od,
+            "bad date rejected with message": ok_rc == 0 and rc != 0 and len(msg.strip()) > 0}
+
+def check_how(w, run):
+    a = (run.get("result") or "").lower()
+    return {k: k.lower() in a for k in ("cli.py", "core.add", "store.save", "json")}
+
+CHECKS = {"bug": check_bug, "feat": check_feat, "how": check_how}
+rows, tot = [], collections.defaultdict(lambda: [0.0, 0.0, 0, 0, 0])
+for d in sorted(os.listdir(out)):
+    p = os.path.join(out, d)
+    if not os.path.exists(os.path.join(p, "run.json")): continue
+    variant, task = d.rsplit("-", 1)
+    try: run = json.load(open(os.path.join(p, "run.json")))
+    except Exception: run = {}
+    res = CHECKS[task](os.path.join(p, "work"), run)
+    ok = sum(res.values())
+    used = []
+    spec_ran = os.path.exists(os.path.join(p, "work", ".goblin", "spec.md"))
+    cost, ms = run.get("total_cost_usd") or 0, run.get("duration_ms") or 0
+    rows.append((variant, task, cost, ms / 1000, run.get("num_turns"), f"{ok}/{len(res)}", "yes" if spec_ran else "no",
+                 ", ".join(k for k, v in res.items() if not v)))
+    t = tot[variant]; t[0] += cost; t[1] += ms / 1000; t[2] += ok; t[3] += len(res)
+print("| variant | task | cost $ | secs | turns | checks | spec.md | failed |\n|---|---|---|---|---|---|---|---|")
+for r in rows: print(f"| {r[0]} | {r[1]} | {r[2]:.3f} | {r[3]:.0f} | {r[4]} | {r[5]} | {r[6]} | {r[7]} |")
+print("\n| variant | total cost $ | total secs | checks passed |\n|---|---|---|---|")
+for v, t in tot.items(): print(f"| {v} | {t[0]:.3f} | {t[1]:.0f} | {t[2]}/{t[3]} |")
+print("\nOne run per task per variant. Cost is the CLI's `total_cost_usd`. Treat as a rough guide.")

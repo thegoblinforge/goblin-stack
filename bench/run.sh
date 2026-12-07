@@ -1,0 +1,31 @@
+#!/bin/bash
+# Usage: bench/run.sh [ref ...]      refs default to: origin/main HEAD
+# Env: MODEL (claude-sonnet-5-5) EFFORT (medium) TASKS ("bug feat how") OUT (bench/results/<ts>)
+# Runs each task once per ref with that ref's plugin, headless, then checks and reports.
+set -u
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+MODEL=${MODEL:-claude-sonnet-5-5}; EFFORT=${EFFORT:-medium}; TASKS=${TASKS:-"bug feat how"}
+OUT=${OUT:-$ROOT/bench/results/$(date +%Y%m%d-%H%M%S)}
+REFS=("$@"); [ ${#REFS[@]} -eq 0 ] && REFS=(origin/main HEAD)
+mkdir -p "$OUT"
+declare -A PROMPT=(
+ [bug]="Bug: after removing a task with rm, adding a new task can reuse an existing id, so two tasks share an id. Fix it."
+ [feat]="Add due dates: 'add --due YYYY-MM-DD', show the due date in ls, sort ls by priority then due date (no due date last), and add 'ls --overdue' showing only tasks past due and not done. Reject bad dates with a clear error."
+ [how]="How does a task get from 'tasks add' on the command line to being saved on disk? Explain briefly."
+)
+for ref in "${REFS[@]}"; do
+  name=$(echo "$ref" | tr '/ ' '__')
+  plug="$OUT/plugin-$name"
+  git -C "$ROOT" worktree add -f --detach "$plug" "$ref" >/dev/null 2>&1 || { echo "bad ref $ref"; continue; }
+  for t in $TASKS; do
+    d="$OUT/$name-$t"; mkdir -p "$d"; cp -r "$ROOT/bench/fixture" "$d/work"
+    (cd "$d/work" && git init -q . && git add -A && git -c user.email=b@b -c user.name=b commit -qm init)
+    (cd "$d/work" && timeout 900 claude -p "/goblin-stack:goblin ${PROMPT[$t]}" --plugin-dir "$plug" \
+      --model "$MODEL" --effort "$EFFORT" --permission-mode acceptEdits \
+      --allowedTools "Bash Read Edit Write Glob Grep Skill Agent" \
+      --output-format json > "$d/run.json" 2> "$d/run.err")
+    echo "ran $name $t exit=$?"
+  done
+  git -C "$ROOT" worktree remove --force "$plug" >/dev/null 2>&1
+done
+python3 "$ROOT/bench/report.py" "$OUT" | tee "$OUT/report.md"
