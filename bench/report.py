@@ -49,8 +49,19 @@ for d in sorted(os.listdir(out)):
     p = os.path.join(out, d)
     if not os.path.exists(os.path.join(p, "run.json")): continue
     variant, task = d.rsplit("-", 1)
-    try: run = json.load(open(os.path.join(p, "run.json")))
-    except Exception: run = {}
+    run, skills, wrote_spec = {}, [], False
+    try:
+        for line in open(os.path.join(p, "run.json")):
+            try: ev = json.loads(line)
+            except Exception: continue
+            if ev.get("type") == "result": run = ev
+            if ev.get("type") == "assistant":
+                for c in ev.get("message", {}).get("content", []):
+                    if c.get("type") != "tool_use": continue
+                    inp = c.get("input", {})
+                    if c.get("name") == "Skill": skills.append(str(inp.get("skill", "")).split(":")[-1])
+                    if "spec.md" in str(inp.get("file_path", "")) or ".goblin/spec" in str(inp.get("command", "")): wrote_spec = True
+    except Exception: pass
     if not run or run.get("is_error") or not run.get("num_turns"):
         err = open(os.path.join(p, "run.err")).read()[:120].replace("\n", " ") if os.path.exists(os.path.join(p, "run.err")) else ""
         rows.append((variant, task, 0, 0, "-", "-", "-", "RUN FAILED " + (run.get("result") or err or "see run.err")[:120]))
@@ -58,12 +69,12 @@ for d in sorted(os.listdir(out)):
     res = CHECKS[task](os.path.join(p, "work"), run)
     ok = sum(res.values())
     used = []
-    spec_ran = os.path.exists(os.path.join(p, "work", ".goblin", "spec.md"))
+    spec_ran = wrote_spec or os.path.exists(os.path.join(p, "work", ".goblin", "spec.md"))
     cost, ms = run.get("total_cost_usd") or 0, run.get("duration_ms") or 0
-    rows.append((variant, task, cost, ms / 1000, run.get("num_turns"), f"{ok}/{len(res)}", "yes" if spec_ran else "no",
+    rows.append((variant, task, cost, ms / 1000, run.get("num_turns"), f"{ok}/{len(res)}", ("yes" if spec_ran else "no") + " [" + ",".join(skills) + "]",
                  ", ".join(k for k, v in res.items() if not v)))
     t = tot[variant]; t[0] += cost; t[1] += ms / 1000; t[2] += ok; t[3] += len(res)
-print("| variant | task | cost $ | secs | turns | checks | spec.md | failed |\n|---|---|---|---|---|---|---|---|")
+print("| variant | task | cost $ | secs | turns | checks | spec [skills run] | failed |\n|---|---|---|---|---|---|---|---|")
 for r in rows: print(f"| {r[0]} | {r[1]} | {r[2]:.3f} | {r[3]:.0f} | {r[4]} | {r[5]} | {r[6]} | {r[7]} |")
 print("\n| variant | total cost $ | total secs | checks passed |\n|---|---|---|---|")
 for v, t in tot.items(): print(f"| {v} | {t[0]:.3f} | {t[1]:.0f} | {t[2]}/{t[3]} |")

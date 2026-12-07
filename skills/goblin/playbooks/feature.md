@@ -2,7 +2,7 @@
 
 You own design and verification. Delegate only if the edit is big and mechanical.
 
-0. Non-trivial (see `spec`) → run **spec** first. Build the riskiest slice first.
+0. Run **spec** (Skill `goblin-stack:spec`), write `.goblin/spec.md`, before any edit, unless one-line change. Build the riskiest slice first.
 1. Read affected code (inline; `how` skill if unfamiliar subsystem).
 2. Name data shape and organizing structure (Model the Domain). Place each piece in a `code-quality` layer and name the owner of each rule. Sketch types/signatures if crossing a function boundary.
 3. Implement. Inline by default; one `goblin-agent` with paths + shape + success check if large and mechanical.
