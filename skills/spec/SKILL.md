@@ -19,6 +19,6 @@ Define "works" before code, so `verify` has asks to close. Max 8 lines, in `.gob
    - **Do not.** Hazards, things out of scope.
    - **Assumptions.** One line per thing you decided instead of asking.
 3. **Ask only on a real fork.** Two readings that build different things → one `poke` round. Else decide, log under Assumptions, go.
-4. **Hand to build.** Reply lists asks and the riskiest slice. Each ask closes in `verify`.
+4. **Hand to build.** Final reply must say what you assumed, one line per assumption ("Assumed: ..."), plus asks closed or open. The file alone is not enough, the user reads the reply. Each ask closes in `verify`.
 
 Credit: prompt step from [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill) (MIT), cut to a page.
