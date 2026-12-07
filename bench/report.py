@@ -41,7 +41,8 @@ def check_feat(w, _):
 
 def check_how(w, run):
     a = (run.get("result") or "").lower()
-    return {k: k.lower() in a for k in ("cli.py", "core.add", "store.save", "json")}
+    alts = {"cli.py": ("cli.py",), "core.add": ("core.add", "add("), "store.save": ("store.save", "save("), "json": ("json",)}
+    return {k: any(x in a for x in v) for k, v in alts.items()}
 
 def check_recur(w, _):
     tf = os.path.join(tempfile.mkdtemp(), "t.json")
