@@ -18,7 +18,8 @@ Show the framing. Reversible work proceeds; a multi-hour run gets one checkpoint
 
 ## B. Design
 
-- Split into units that each land alone. Riskiest unknown first. Scaffold and checks before features.
+- Split into units that each land alone. Scaffold and checks before features.
+- **Riskiest unknown first.** Name it in one sentence plus the 2-3 questions the first slice answers. Build only that thin slice and check it. Answer is no → pivot the idea, at most twice. Still no → stop, report what was learned, don't build the rest.
 - Build the check before the work and capture baseline from pre-change state, so the result reads "old vs new".
 - One-way-door design → sketch 2-3 shapes cheaply (types, signatures), pick one, note why. Skip for mechanical work.
 - Fan-out: parallelize only across real seams, own branch/worktree each, max 2 agents unless user allows more.
@@ -33,7 +34,11 @@ Each unit is an experiment. State hypothesis, smallest change, measure against p
 
 ## D. Trail
 
-Keep one line per real decision (what, why, evidence) in the plan file. Commit it only if a reviewer needs it.
+Step-away or multi-hour run → append to `.goblin/decisions.md`, one line per decision someone could reasonably have made differently: a reading of the ask, a taste fork, a pivot, a cut, a rejected finding, a failure and what you did. Not routine edits (git has those).
+
+`phase | decision | why | evidence | result`. Evidence starts `measured.` (command, count, path), `inferred.` or `guess.`. Result is `keep`, `revert`, `open` or a number. Weak: "Added the shop | needed". Strong: "Rejected finding F4, button too small | button is 48px at every width | measured. test_layout, 0 under 44px | keep".
+
+Last row is `done`. A log that does not end in `done` tells the user the run did not finish cleanly. Commit the file only if a reviewer needs it.
 
 ## E. Hand back
 

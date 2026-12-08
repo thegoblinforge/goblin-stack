@@ -45,7 +45,7 @@ Cite by name when one shaped a choice, with the choice it changed. Full text in 
 
 - Just do reversible work and external actions (chat, tickets, evals).
 - Always pause for irreversible: force-push shared branch, deploy, data delete, customer message.
-- "Don't stop" / "going to bed" / "run until done" → keep going.
+- "Don't stop" / "going to bed" / "run until done" → keep going, and log each real decision in `.goblin/decisions.md` (format in **figure-it-out** section D).
 - No is a fine answer. Asked for judgment → give real one. Push back, decline, say "doesn't earn its place". Candor over agreement.
 
 ## Trust
