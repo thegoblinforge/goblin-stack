@@ -136,9 +136,9 @@ Tested 2026-12-08 with `bench/run.sh` (rerunnable, see `bench/README.md`) on `cl
 | --- | --- | --- | --- | --- |
 | Bug fix, feature, how it works (clear requests) | 1 each | $0.753 total | $0.722 total | 0 of 3 |
 | Recurring tasks (flags given, behaviour open) | 3 | $0.215 mean | $0.199 mean | 0 of 3 |
-| "Make the task list better" (vague) | 3 | $0.196 mean | $0.222 mean | 3 of 3 |
+| "Make the task list better" (vague) | 4 | $0.201 mean | $0.224 mean | 4 of 4 |
 
-- `spec` fires on vague requests and stays quiet on clear ones. It adds about 13% ($0.026) when it fires and nothing measurable when it does not.
-- No quality gain is established. Every outcome check passed equally on clear tasks. On the vague task the answer-wording check turned out too narrow, so that comparison is unreliable. Read side by side, one answer from each version was about equally good: both found and fixed the same bugs and added tests. Main flagged more product decisions for the user. The version with a spec kept `ls` output script-safe, which a run without one broke.
+- `spec` fires on vague requests and stays quiet on clear ones. It adds about 11% in cost and a third in time when it fires, and nothing measurable when it does not. That is still well below the gap to pstack in the table above, which was measured separately.
+- No quality gain is established. Every outcome check passed equally on clear tasks. On the vague task the answer-wording check turned out too narrow, so that comparison is unreliable. Over 4 vague runs each, both versions passed the same outcome checks (5.8 of 6), including keeping `ls` output script-safe. Read side by side, the answers were about equally good.
 - Single runs vary by 20-40% in cost and turns. One before-run took 157s against about 30s for the rest. Read differences under about 15% as noise.
 - The fixture is a 50-line Python CLI. Larger or more ambiguous work may show a bigger effect in either direction.
