@@ -139,6 +139,6 @@ Tested 2026-12-08 with `bench/run.sh` (rerunnable, see `bench/README.md`) on `cl
 | "Make the task list better" (vague) | 3 | $0.196 mean | $0.222 mean | 3 of 3 |
 
 - `spec` fires on vague requests and stays quiet on clear ones. It adds about 13% ($0.026) when it fires and nothing measurable when it does not.
-- No quality gain is established. Every outcome check passed equally on clear tasks. On the vague task the new version passed 4.3 of 5 checks on average against 4.0, which is within noise at 3 runs.
+- No quality gain is established. Every outcome check passed equally on clear tasks. On the vague task the answer-wording check turned out too narrow, so that comparison is unreliable. Read side by side, one answer from each version was about equally good: both found and fixed the same bugs and added tests. Main flagged more product decisions for the user. The version with a spec kept `ls` output script-safe, which a run without one broke.
 - Single runs vary by 20-40% in cost and turns. One before-run took 157s against about 30s for the rest. Read differences under about 15% as noise.
 - The fixture is a 50-line Python CLI. Larger or more ambiguous work may show a bigger effect in either direction.

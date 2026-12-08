@@ -65,8 +65,11 @@ def check_vague(w, run):
     changed = sum(int(a) + int(b) for a, b, *_ in (l.split("\t") for l in ns.splitlines() if l.strip()) if a.isdigit() and b.isdigit())
     n_tests = sum(len(re.findall(r"def test_", open(os.path.join(dp, f)).read()))
                   for dp, _, fs in os.walk(os.path.join(w, "tests")) for f in fs if f.endswith(".py"))
+    cli(w, "add p", tf); _, o = sh(f"{PY} -m tasks.cli ls", w, {"TASKS_FILE": tf})
+    rows_ = [l for l in o.splitlines() if l.strip()]
+    parseable = bool(rows_) and all(len(l.split("\t")) == 4 and l.split("\t")[0].isdigit() for l in rows_)
     ans = (run.get("result") or "").lower()
-    return {"tests pass": tests_pass(w), "old commands still work": all(x == 0 for x in r),
+    return {"ls rows still tab-separated (id first)": parseable, "tests pass": tests_pass(w), "old commands still work": all(x == 0 for x in r),
             "change stays small (<=150 lines)": 0 < changed <= 150, "new behaviour has a test": n_tests > 2,
             "answer states what it chose": any(k in ans for k in ("assum", "chose", "decid", "decision", "interpret", "to mean", "took ", "went with"))}
 
