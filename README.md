@@ -127,3 +127,18 @@ These runs predate the caveman and code-quality skills. Both plugins passed all 
 - Most of each run's cost is the cache write for about 70-80K tokens of fixed system and tool context. Skill text is a small share of that.
 - The goblin feature run likely hit an already warm cache. With the earlier feature run instead, the saving is 17%.
 - The baseline favors pstack. Its default models (opus at xhigh) and its required helper agents did not run on these small tasks.
+
+### Cost of `spec` and the new `verify` steps
+
+Tested 2026-12-08 with `bench/run.sh` (rerunnable, see `bench/README.md`) on `claude-sonnet-5-5`, medium effort. It compares goblin-stack before and after the `spec`, asks-closed `verify` and trust changes. Costs are the CLI's `total_cost_usd`.
+
+| Task | Runs | Before | After | `spec` fired |
+| --- | --- | --- | --- | --- |
+| Bug fix, feature, how it works (clear requests) | 1 each | $0.753 total | $0.722 total | 0 of 3 |
+| Recurring tasks (flags given, behaviour open) | 3 | $0.215 mean | $0.199 mean | 0 of 3 |
+| "Make the task list better" (vague) | 3 | $0.196 mean | $0.222 mean | 3 of 3 |
+
+- `spec` fires on vague requests and stays quiet on clear ones. It adds about 13% ($0.026) when it fires and nothing measurable when it does not.
+- No quality gain is established. Every outcome check passed equally on clear tasks. On the vague task the new version passed 4.3 of 5 checks on average against 4.0, which is within noise at 3 runs.
+- Single runs vary by 20-40% in cost and turns. One before-run took 157s against about 30s for the rest. Read differences under about 15% as noise.
+- The fixture is a 50-line Python CLI. Larger or more ambiguous work may show a bigger effect in either direction.
