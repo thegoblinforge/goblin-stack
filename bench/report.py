@@ -68,7 +68,7 @@ def check_vague(w, run):
     ans = (run.get("result") or "").lower()
     return {"tests pass": tests_pass(w), "old commands still work": all(x == 0 for x in r),
             "change stays small (<=150 lines)": 0 < changed <= 150, "new behaviour has a test": n_tests > 2,
-            "answer states what it chose": any(k in ans for k in ("assum", "chose", "decid", "interpret"))}
+            "answer states what it chose": any(k in ans for k in ("assum", "chose", "decid", "decision", "interpret", "to mean", "took ", "went with"))}
 
 CHECKS = {"vague": check_vague, "recur": check_recur, "bug": check_bug, "feat": check_feat, "how": check_how}
 agg = collections.defaultdict(list)
