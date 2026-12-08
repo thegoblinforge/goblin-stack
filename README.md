@@ -40,7 +40,8 @@ Then in a session, type `/goblin-stack:goblin`. Run `/goblin-stack:setup-goblin`
 | `caveman` | Short, blunt replies in small words. Always on in `goblin`; say "talk normal" to turn it off. Vendored from [caveman](https://github.com/akramsystems/caveman) by Ali Akram (MIT). |
 | `unslop` | Removes AI writing patterns. Ported from pstack with its rule numbers. |
 | `review` | Pre-commit pass over the diff for slop code and useless comments. Runs inline. |
-| `verify` | Minimal proof that a change works: one positive and one negative scenario, run on the real artifact. |
+| `spec` | Runs automatically when a request is ambiguous or spans 3+ files. A short page: goal, rules, riskiest unknown, asks that each name a runnable check, one must-not-break line. Goblinized prompt step from [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill) (MIT). |
+| `verify` | Minimal proof that a change works: one positive and one negative scenario, run on the real artifact. A new check must fail once on a planted defect. With a spec, every ask is closed with evidence or reported open. |
 | `how` | Explains how code works. Inline by default, at most one explorer for wide scopes. |
 | `figure-it-out` | Designs a bespoke plan for large or cross-cutting work. |
 | `poke` | Stress-tests a plan in as few questions as possible, each a pick from options. Goblinized grill-me from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT). |
@@ -126,3 +127,18 @@ These runs predate the caveman and code-quality skills. Both plugins passed all 
 - Most of each run's cost is the cache write for about 70-80K tokens of fixed system and tool context. Skill text is a small share of that.
 - The goblin feature run likely hit an already warm cache. With the earlier feature run instead, the saving is 17%.
 - The baseline favors pstack. Its default models (opus at xhigh) and its required helper agents did not run on these small tasks.
+
+### Cost of `spec` and the new `verify` steps
+
+Tested 2026-12-08 with `bench/run.sh` (rerunnable, see `bench/README.md`) on `claude-sonnet-5-5`, medium effort. It compares goblin-stack before and after the `spec`, asks-closed `verify` and trust changes. Costs are the CLI's `total_cost_usd`.
+
+| Task | Runs | Before | After | `spec` fired |
+| --- | --- | --- | --- | --- |
+| Bug fix, feature, how it works (clear requests) | 1 each | $0.753 total | $0.722 total | 0 of 3 |
+| Recurring tasks (flags given, behaviour open) | 3 | $0.215 mean | $0.199 mean | 0 of 3 |
+| "Make the task list better" (vague) | 4 | $0.201 mean | $0.224 mean | 4 of 4 |
+
+- `spec` fires on vague requests and stays quiet on clear ones. It adds about 11% in cost and a third in time when it fires, and nothing measurable when it does not. That is still well below the gap to pstack in the table above, which was measured separately.
+- No quality gain is established. Every outcome check passed equally on clear tasks. On the vague task the answer-wording check turned out too narrow, so that comparison is unreliable. Over 4 vague runs each, both versions passed the same outcome checks (5.8 of 6), including keeping `ls` output script-safe. Read side by side, the answers were about equally good.
+- Single runs vary by 20-40% in cost and turns. One before-run took 157s against about 30s for the rest. Read differences under about 15% as noise.
+- The fixture is a 50-line Python CLI. Larger or more ambiguous work may show a bigger effect in either direction.
