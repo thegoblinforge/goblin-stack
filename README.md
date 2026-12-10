@@ -4,6 +4,8 @@
 
 A token-light fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT). Goblins are small, cheap, and get the job done. Its replies come in caveman talk.
 
+goblin-stack started as a skill pack inspired by pstack. It is not that anymore: it is growing into a lightweight development workflow skill pack of its own, from stress-testing a plan to a reviewed, verified change.
+
 goblin-stack keeps pstack's engineering principles and its writing rules. It cuts most of the process that spends tokens without changing the result.
 
 ## How it compares
@@ -32,6 +34,19 @@ From a local clone, pass the folder path to `marketplace add` instead.
 
 Then in a session, type `/goblin-stack:goblin`. Run `/goblin-stack:setup-goblin` once to pick models.
 
+## How to use
+
+Type `/goblin-stack:goblin` and describe the work. It picks a playbook (feature, bug fix, refactoring, investigation, PR) and runs the steps inline.
+
+A typical flow:
+
+1. **Plan is fuzzy?** `/goblin-stack:poke` asks a few option-pick questions. It ends by asking you to either **implement now** (hands the plan to `/goblin-stack:goblin`) or **create a ticket** (gives you a ready-to-paste ticket and stops).
+2. **Request is ambiguous or touches 3+ files?** `spec` runs on its own and writes a short page of asks, each with a runnable check.
+3. **Build.** `goblin` implements, then `verify` proves it with one positive and one negative run, and `review` cleans the diff.
+4. **Optional, on request:** `/goblin-stack:tinker` for refactor ideas, `/goblin-stack:interrogate` for adversarial review, `/goblin-stack:how` to explain code, `/goblin-stack:figure-it-out` for large cross-cutting work.
+
+Say "talk normal" to turn off caveman replies.
+
 ## What it contains
 
 | Skill | Use |
@@ -44,7 +59,7 @@ Then in a session, type `/goblin-stack:goblin`. Run `/goblin-stack:setup-goblin`
 | `verify` | Minimal proof that a change works: one positive and one negative scenario, run on the real artifact. A new check must fail once on a planted defect. Pure logic gets one seeded random-input rule test, reported as `sampled`. With a spec, every ask is closed with evidence or reported open. |
 | `how` | Explains how code works. Inline by default, at most one explorer for wide scopes. |
 | `figure-it-out` | Designs a bespoke plan for large or cross-cutting work. Riskiest slice first (pivot at most twice), and a one-line-per-decision log for step-away runs. Decisions log idea from [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill) (MIT). |
-| `poke` | Stress-tests a plan in as few questions as possible, each a pick from options. Goblinized grill-me from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT). |
+| `poke` | Stress-tests a plan in as few questions as possible, each a pick from options. Ends by asking you to implement now with `goblin` or create a ticket. Goblinized grill-me from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT). |
 | `tinker` | Finds the top 3 refactors using `code-quality` plus module depth (deletion test, interface as test surface), then runs `poke` on the one you pick. Only runs when you ask. Goblinized from Matt Pocock's `improve-codebase-architecture` (MIT). |
 | `interrogate` | Adversarial review by at most two reviewers. Only runs when you ask. |
 | `setup-goblin` | Writes `~/.claude/rules/goblin-models.md`. Cheapest model first, low or medium effort. |
