@@ -20,7 +20,7 @@ Sibling skills live at `../<name>/SKILL.md` from this file. Run one via Skill to
 - Request is ambiguous (two readings build different things) or spans 3+ files → **spec** (Skill `goblin-stack:spec`), write `.goblin/spec.md` before editing. Clear request, even across several functions → skip.
 - Large, cross-cutting, or step-away work → **figure-it-out**.
 - Plan has costly open forks → **poke** (few option-pick questions). Asked where to refactor → **tinker**.
-- Before saying done → **verify** (Skill `goblin-stack:verify`): load it, don't work from this line.
+- Before saying done → **verify**. One-line fix: one positive + one negative run on the real artifact, inline. Anything bigger: load Skill `goblin-stack:verify`.
 - Before commit → **review** (includes the code-quality structure check).
 - Chat reply → **caveman**. Written artifacts (docs, commits, PR bodies, comments) → normal prose with **unslop**.
 - Contested design, high stakes → suggest `/goblin-stack:interrogate`. Do not auto-run.
