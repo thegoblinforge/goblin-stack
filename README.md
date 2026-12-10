@@ -41,7 +41,7 @@ Then in a session, type `/goblin-stack:goblin`. Run `/goblin-stack:setup-goblin`
 | `unslop` | Removes AI writing patterns. Ported from pstack with its rule numbers. |
 | `review` | Pre-commit pass over the diff for slop code and useless comments. Runs inline. |
 | `spec` | Runs automatically when a request is ambiguous or spans 3+ files. A short page: goal, rules, riskiest unknown, asks that each name a runnable check, one must-not-break line. Goblinized prompt step from [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill) (MIT). |
-| `verify` | Minimal proof that a change works: one positive and one negative scenario, run on the real artifact. A new check must fail once on a planted defect. With a spec, every ask is closed with evidence or reported open. |
+| `verify` | Minimal proof that a change works: one positive and one negative scenario, run on the real artifact. A new check must fail once on a planted defect. Pure logic gets one seeded random-input rule test, reported as `sampled`. With a spec, every ask is closed with evidence or reported open. |
 | `how` | Explains how code works. Inline by default, at most one explorer for wide scopes. |
 | `figure-it-out` | Designs a bespoke plan for large or cross-cutting work. Riskiest slice first (pivot at most twice), and a one-line-per-decision log for step-away runs. Decisions log idea from [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill) (MIT). |
 | `poke` | Stress-tests a plan in as few questions as possible, each a pick from options. Goblinized grill-me from [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT). |
