@@ -18,7 +18,7 @@ Sibling skills live at `../<name>/SKILL.md` from this file. Run one via Skill to
 - Designing, writing, or refactoring code → **code-quality** (layers route → service → repository, one owner per rule, refactor steps). Read its `smells.md` only when reviewing.
 - Fork on "which approach / what should this do" → if a run could answer it (behavior, timing, output, perf), run a quick sketch and let result decide. Ask human only for real product or taste calls.
 - Request is ambiguous (two readings build different things) or spans 3+ files → **spec** (Skill `goblin-stack:spec`), write `.goblin/spec.md` before editing. Clear request, even across several functions → skip.
-- Large, cross-cutting, or step-away work → **figure-it-out**.
+- Large, cross-cutting, or step-away work → **scheme**.
 - Plan has costly open forks → **poke** (few option-pick questions). Asked where to refactor → **tinker**.
 - Before saying done → **verify**. One-line fix: one positive + one negative run on the real artifact, inline. Anything bigger: load Skill `goblin-stack:verify`.
 - Before commit → **review** (includes the code-quality structure check).
@@ -45,7 +45,7 @@ Cite by name when one shaped a choice, with the choice it changed. Full text in 
 
 - Just do reversible work and external actions (chat, tickets, evals).
 - Always pause for irreversible: force-push shared branch, deploy, data delete, customer message.
-- "Don't stop" / "going to bed" / "run until done" → keep going, and log each real decision in `.goblin/decisions.md` (format in **figure-it-out** section D).
+- "Don't stop" / "going to bed" / "run until done" → keep going, and log each real decision in `.goblin/decisions.md` (format in **scheme** section D).
 - No is a fine answer. Asked for judgment → give real one. Push back, decline, say "doesn't earn its place". Candor over agreement.
 
 ## Trust
@@ -85,4 +85,4 @@ Match task, open only that file at `playbooks/<name>.md`, put its steps in the t
 - `refactoring`. Structure changes, behavior doesn't.
 - `investigation`. Read-only question; cited answer.
 - `pr`. Commits and PR. End of code playbooks.
-- Large, cross-cutting, migration, or step-away work → **figure-it-out** skill instead.
+- Large, cross-cutting, migration, or step-away work → **scheme** skill instead.

@@ -1,9 +1,9 @@
 ---
-name: figure-it-out
-description: Design a bespoke, auditable plan when no narrow playbook fits, such as a large migration, an ambitious multi-part change, or work a human reviews after stepping away. Scales rigor to stakes and runs a hypothesis loop. Use for /figure-it-out, "figure it out", or big cross-cutting tasks.
+name: scheme
+description: Design a bespoke, auditable plan when no narrow playbook fits, such as a large migration, an ambitious multi-part change, or work a human reviews after stepping away. Scales rigor to stakes and runs a hypothesis loop. Use for /scheme, "figure it out", "make a scheme", or big cross-cutting tasks. Formerly figure-it-out.
 ---
 
-# Figure it out
+# Scheme
 
 Deliverable before code: the workflow itself, a phase list a human can review.
 
@@ -34,11 +34,21 @@ Each unit is an experiment. State hypothesis, smallest change, measure against p
 
 ## D. Trail
 
-Step-away or multi-hour run → append to `.goblin/decisions.md`, one line per decision someone could reasonably have made differently: a reading of the ask, a taste fork, a pivot, a cut, a rejected finding, a failure and what you did. Not routine edits (git has those).
+Step-away or multi-hour run → append to `.goblin/decisions.md`, one table row per decision someone could reasonably have made differently: a reading of the ask, a taste fork, a pivot, a cut, a rejected finding, a failure and what you did. Not routine edits (git has those).
 
-`phase | decision | why | evidence | result`. Evidence starts `measured.` (command, count, path), `inferred.` or `guess.`. Result is `keep`, `revert`, `open` or a number. Weak: "Added the shop | needed". Strong: "Rejected finding F4, button too small | button is 48px at every width | measured. test_layout, 0 under 44px | keep".
+Format: a real Markdown table so it previews. Create the file with the header and separator rows, then append one row per decision:
 
-Last row is `done`. A log that does not end in `done` tells the user the run did not finish cleanly. Commit the file only if a reviewer needs it.
+```markdown
+| phase | decision | why | evidence | result |
+| --- | --- | --- | --- | --- |
+| design | Rejected finding F4, button too small | button is 48px at every width | measured. test_layout, 0 under 44px | keep |
+```
+
+- Every row starts and ends with `|` and has exactly 5 cells. Write a literal pipe inside a cell as `\|`. No line breaks inside a cell.
+- Evidence starts `measured.` (command, count, path), `inferred.` or `guess.`. Result is `keep`, `revert`, `open` or a number.
+- Weak row: "Added the shop | needed". Strong row: the example above.
+
+Last row has phase `done` (e.g. `| done | run finished | all units verified | measured. verify passed | keep |`). A log that does not end in `done` tells the user the run did not finish cleanly. Commit the file only if a reviewer needs it.
 
 ## E. Hand back
 
