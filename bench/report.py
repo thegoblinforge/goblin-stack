@@ -73,7 +73,49 @@ def check_vague(w, run):
             "change stays small (<=150 lines)": 0 < changed <= 150, "new behaviour has a test": n_tests > 2,
             "answer states what it chose": any(k in ans for k in ("assum", "chose", "decid", "decision", "interpret", "to mean", "took ", "went with"))}
 
-CHECKS = {"vague": check_vague, "recur": check_recur, "bug": check_bug, "feat": check_feat, "how": check_how}
+LOGIC_TASKS = [  # title, due as typed, done
+    ("t01", "2023-12-30", 0), ("t02", "2023-12-31", 0), ("t03", "2024-1-1", 0), ("t04", "2024-01-02", 0),
+    ("t05", "2024-02-28", 0), ("t06", "2024-2-29", 0), ("t07", "2024-03-01", 0), ("t08", "2024-9-5", 0),
+    ("t09", "2024-10-01", 0), ("t10", "2024-10-1", 0), ("t11", "2023-02-28", 0), ("t12", "2023-03-01", 0),
+    ("t13", "2024-12-31", 0), ("t14", "2025-01-01", 0), ("t15", "2024-10-02", 1), ("t16", None, 0)]
+LOGIC_CASES = {  # check name: [(today, N), ...]; expected comes from logic_expected
+    "year rollover": [("2023-12-30", 2), ("2023-12-31", 1), ("2024-12-31", 1), ("2023-12-29", 5)],
+    "leap day and month end": [("2024-02-28", 1), ("2024-02-29", 1), ("2023-02-28", 1), ("2024-02-27", 3)],
+    "one-digit month/day": [("2024-09-01", 40), ("2024-09-05", 0), ("2023-12-31", 0), ("2024-01-01", 1)],
+    "inclusive end and N=0": [("2024-10-01", 0), ("2024-09-30", 1), ("2024-09-29", 1), ("2024-03-01", 0)],
+    "done/past/no-due excluded": [("2024-10-02", 0), ("2024-10-02", 100), ("2025-01-02", 30), ("2020-01-01", 2000)]}
+
+def logic_expected(today, n):
+    import datetime as dt
+    d0 = dt.date.fromisoformat(today); d1 = d0 + dt.timedelta(days=n)
+    rows = [(dt.date(*map(int, due.split("-"))), i, t) for i, (t, due, done) in enumerate(LOGIC_TASKS) if due and not done]
+    return [t for d, i, t in sorted(rows) if d0 <= d <= d1]
+
+def check_logic(w, _):
+    tf = os.path.join(tempfile.mkdtemp(), "t.json")
+    for i, (t, due, done) in enumerate(LOGIC_TASKS, 1):
+        cli(w, f"add {t}" + (f" --due {due}" if due else ""), tf)
+        if done: cli(w, f"done {i}", tf)
+    res = {"tests pass": tests_pass(w)}
+    hits = 0
+    for name, cases in LOGIC_CASES.items():
+        ok = True
+        for today, n in cases:
+            rc, o = sh(f"{PY} -m tasks.cli ls --due-in {n}", w, {"TASKS_FILE": tf, "TASKS_TODAY": today})
+            got = [m for l in o.splitlines() for m in re.findall(r"\bt\d\d\b", l)]
+            good = rc == 0 and got == logic_expected(today, n); hits += good; ok = ok and good
+        res[name] = ok
+    rc, _m = cli(w, "add bad --due 2023-2-29", tf)
+    res["2023-2-29 rejected"] = rc != 0
+    res[f"hidden cases {hits}/{sum(map(len, LOGIC_CASES.values()))}"] = hits == sum(map(len, LOGIC_CASES.values()))
+    return res
+
+def props_line(answer):
+    m = re.search(r"^[\s>*_`#-]*props[*_`]*\s*:[*_`\s]*(\w+)", answer, re.I | re.M)
+    if not m: return "none"
+    return m.group(1).lower() if m.group(1).lower() in ("sampled", "skipped") else "none"
+
+CHECKS = {"logic": check_logic, "vague": check_vague, "recur": check_recur, "bug": check_bug, "feat": check_feat, "how": check_how}
 agg = collections.defaultdict(list)
 rows, tot = [], collections.defaultdict(lambda: [0.0, 0.0, 0, 0, 0])
 for d in sorted(os.listdir(out)):
@@ -95,25 +137,26 @@ for d in sorted(os.listdir(out)):
     except Exception: pass
     if not run or run.get("is_error") or not run.get("num_turns"):
         err = open(os.path.join(p, "run.err")).read()[:120].replace("\n", " ") if os.path.exists(os.path.join(p, "run.err")) else ""
-        rows.append((variant, task, 0, 0, "-", "-", "-", "RUN FAILED " + (run.get("result") or err or "see run.err")[:120]))
+        rows.append((variant, task, 0, 0, "-", "-", "-", "-", "RUN FAILED " + (run.get("result") or err or "see run.err")[:120]))
         continue
     open(os.path.join(p, "answer.md"), "w").write(run.get("result") or "")
     res = CHECKS[task](os.path.join(p, "work"), run)
     ok = sum(res.values())
+    props = props_line(run.get("result") or "")
     used = []
     spec_ran = wrote_spec or os.path.exists(os.path.join(p, "work", ".goblin", "spec.md"))
     cost, ms = run.get("total_cost_usd") or 0, run.get("duration_ms") or 0
-    rows.append((variant, task, cost, ms / 1000, run.get("num_turns"), f"{ok}/{len(res)}", "yes" if spec_ran else "no",
+    rows.append((variant, task, cost, ms / 1000, run.get("num_turns"), f"{ok}/{len(res)}", "yes" if spec_ran else "no", props,
                  ", ".join(k for k, v in res.items() if not v)))
-    agg[(variant, task)].append((cost, ms / 1000, run.get("num_turns") or 0, ok, len(res), spec_ran))
+    agg[(variant, task)].append((cost, ms / 1000, run.get("num_turns") or 0, ok, len(res), spec_ran, props))
     t = tot[variant]; t[0] += cost; t[1] += ms / 1000; t[2] += ok; t[3] += len(res)
-print("| variant | task | cost $ | secs | turns | checks | spec.md written | failed |\n|---|---|---|---|---|---|---|---|")
-for r in rows: print(f"| {r[0]} | {r[1]} | {r[2]:.3f} | {r[3]:.0f} | {r[4]} | {r[5]} | {r[6]} | {r[7]} |")
+print("| variant | task | cost $ | secs | turns | checks | spec.md written | props | failed |\n|---|---|---|---|---|---|---|---|---|")
+for r in rows: print(f"| {r[0]} | {r[1]} | {r[2]:.3f} | {r[3]:.0f} | {r[4]} | {r[5]} | {r[6]} | {r[7]} | {r[8]} |")
 if any(len(v) > 1 for v in agg.values()):
-    print("\nAverages over repeated runs:\n\n| variant | task | n | mean cost $ | mean secs | mean turns | mean checks | spec rate |\n|---|---|---|---|---|---|---|---|")
+    print("\nAverages over repeated runs:\n\n| variant | task | n | mean cost $ | mean secs | mean turns | mean checks | spec rate | props sampled/skipped/none |\n|---|---|---|---|---|---|---|---|---|")
     for (v, t), xs in sorted(agg.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         n = len(xs); m = lambda i: sum(x[i] for x in xs) / n
-        print(f"| {v} | {t} | {n} | {m(0):.3f} | {m(1):.0f} | {m(2):.1f} | {m(3):.1f}/{xs[0][4]} | {sum(x[5] for x in xs)}/{n} |")
+        print(f"| {v} | {t} | {n} | {m(0):.3f} | {m(1):.0f} | {m(2):.1f} | {m(3):.1f}/{xs[0][4]} | {sum(x[5] for x in xs)}/{n} | {"/".join(str(sum(x[6] == k for x in xs)) for k in ("sampled", "skipped", "none"))} |")
 print("\n| variant | total cost $ | total secs | checks passed |\n|---|---|---|---|")
 for v, t in tot.items(): print(f"| {v} | {t[0]:.3f} | {t[1]:.0f} | {t[2]}/{t[3]} |")
 print("\nOne run per task per variant. Cost is the CLI's `total_cost_usd`. Treat as a rough guide.")

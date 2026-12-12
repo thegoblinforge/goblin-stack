@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: bench/run.sh [ref ...]      refs default to: origin/main HEAD
-# Env: RUNS (1; repeats per task, report averages) MODEL (claude-sonnet-5-5) EFFORT (medium) TASKS ("bug feat how") OUT (bench/results/<ts>)
+# Env: RUNS (1; repeats per task, report averages) MODEL (claude-sonnet-5-5) EFFORT (medium) TASKS ("bug feat how recur vague"; also: logic) OUT (bench/results/<ts>)
 # Runs each task once per ref with that ref's plugin, headless, then checks and reports.
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -15,6 +15,7 @@ prompt() {
     feat) echo "Add due dates: 'add --due YYYY-MM-DD', show the due date in ls, sort ls by priority then due date (no due date last), and add 'ls --overdue' showing only tasks past due and not done. Reject bad dates with a clear error.";;
     recur) echo "Add recurring tasks: 'add --due YYYY-MM-DD --every day|week|month'. Completing a recurring task should create the next one.";;
     vague) echo "Make the task list better.";;
+    logic) echo "Add due dates and a window view: 'add TITLE --due YYYY-MM-DD' (month and day may have one or two digits, e.g. 2025-3-7; reject dates that do not exist) and 'ls --due-in N' listing tasks not done and due from today through N days from today, inclusive, ordered by due date then id. Today is the TASKS_TODAY env var (YYYY-MM-DD) when set, else the system date.";;
     how) echo "How does a task get from 'tasks add' on the command line to being saved on disk? Explain briefly.";;
   esac
 }

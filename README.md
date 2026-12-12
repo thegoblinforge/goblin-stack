@@ -157,3 +157,18 @@ Tested 2026-12-08 with `bench/run.sh` (rerunnable, see `bench/README.md`) on `cl
 - No quality gain is established. Every outcome check passed equally on clear tasks. On the vague task the answer-wording check turned out too narrow, so that comparison is unreliable. Over 4 vague runs each, both versions passed the same outcome checks (5.8 of 6), including keeping `ls` output script-safe. Read side by side, the answers were about equally good.
 - Single runs vary by 20-40% in cost and turns. One before-run took 157s against about 30s for the rest. Read differences under about 15% as noise.
 - The fixture is a 50-line Python CLI. Larger or more ambiguous work may show a bigger effect in either direction.
+
+### Cost of props and the verify load
+
+Tested 2026-12-10 with `bench/run.sh` on `claude-sonnet-5-5`, medium effort. It compares goblin-stack before and after the `verify` props step, and three ways of loading `verify`. Costs are the CLI's `total_cost_usd`, before vs after.
+
+| Variant | Bug fix | Recurring tasks | Checks |
+| --- | --- | --- | --- |
+| Props step only | $0.177 vs $0.173 | $0.240 vs $0.230 | 24/24 on both refs |
+| Always load `verify` | +12% | +13% | 24/24 on both refs |
+| Load `verify` only past a one-line fix (shipped) | $0.180 vs $0.180 | $0.242 vs $0.235 | 24/24 on both refs |
+| `logic` task (due-date window, hidden edge cases) | not run yet | not run yet | not run yet |
+
+- Loading `verify` only past a one-line fix keeps cost level. Loading it on every task costs 12-13% more.
+- No quality gain is established yet. Every variant passed every check on both refs. The `logic` task exists to test whether props catches a real logic defect. Its row is empty until that run is done.
+- Single runs vary by 20-40% in cost and turns.
