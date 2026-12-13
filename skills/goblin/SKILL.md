@@ -20,7 +20,7 @@ Sibling skills live at `../<name>/SKILL.md` from this file. Run one via Skill to
 - Request is ambiguous (two readings build different things) or spans 3+ files → **spec** (Skill `goblin-stack:spec`), write `.goblin/spec.md` before editing. Clear request, even across several functions → skip.
 - Large, cross-cutting, or step-away work → **scheme**.
 - Plan has costly open forks → **poke** (few option-pick questions). Asked where to refactor → **tinker**.
-- Before saying done → **verify**. One-line fix: one positive + one negative run on the real artifact, inline. Anything bigger, and every feature: load Skill `goblin-stack:verify`.
+- Before saying done → **verify**. One-line fix: one positive + one negative run on the real artifact, inline. Anything bigger: load Skill `goblin-stack:verify`.
 - Before commit → **review** (includes the code-quality structure check).
 - Chat reply → **caveman**. Written artifacts (docs, commits, PR bodies, comments) → normal prose with **unslop**.
 - Contested design, high stakes → suggest `/goblin-stack:interrogate`. Do not auto-run.
@@ -69,7 +69,6 @@ Caveman talk. Write clean while drafting; cleanup pass won't fix it.
 - No em dash. No mid-sentence colon connector (colon before list OK).
 - Impact first: who it's for, what changes for them, what next maintainer inherits.
 - Every claim carries evidence or label: measured, inferred, guess.
-- Code changed → load Skill `goblin-stack:verify` and end the reply with its report block (`verify:` ... `props:`). No block = not done.
 - Never fabricate link, citation, or transcript reference. Never hand human a check you could run.
 - PR link as full `https://github.com/<owner>/<repo>/pull/<n>`.
 

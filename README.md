@@ -167,8 +167,9 @@ Tested 2026-12-10 with `bench/run.sh` on `claude-sonnet-5-5`, medium effort. It 
 | Props step only | $0.177 vs $0.173 | $0.240 vs $0.230 | 24/24 on both refs |
 | Always load `verify` | +12% | +13% | 24/24 on both refs |
 | Load `verify` only past a one-line fix (shipped) | $0.180 vs $0.180 | $0.242 vs $0.235 | 24/24 on both refs |
-| `logic` task (due-date window, hidden edge cases), 3 runs each, `4d46c38` vs props | $0.177 vs $0.200 mean | - | 24/24 on both refs |
+| `logic` task (due-date window, hidden edge cases), 3 runs each, `4d46c38` vs props, isolated | $0.114 vs $0.111 mean | - | 24/24 on both refs |
 
 - Loading `verify` only past a one-line fix keeps cost level. Loading it on every task costs 12-13% more.
-- No quality gain is established yet. Every variant passed every check on both refs. The `logic` task (2026-12-13) was meant to test whether props catches a real logic defect. It did not get that far. Against the last ref before props (`4d46c38`), no run loaded `verify` or reported a `props:` line (0 of 6), and every run passed all 20 hidden cases without it. The 13% cost gap is near the noise floor and does not come from props, which never ran.
+- No quality gain is established yet. Every variant passed every check on both refs.
+- Props did not run on the `logic` task (2026-12-13, bench isolated from user plugins). `verify` loaded in 0 of 15 runs across three wordings of the rule: load past a one-line fix, a required step in the feature playbook, and a required report block in the reply. Sonnet finishes this task in 3-5 tool calls, checks the edge cases with its own example tests, and passes all 20 hidden cases without props. On small features, props is effectively off. A Stop hook could enforce it but was not added.
 - Single runs vary by 20-40% in cost and turns.
