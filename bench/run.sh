@@ -27,7 +27,7 @@ for ref in "${REFS[@]}"; do
     d="$OUT/$name@$r-$t"; mkdir -p "$d"; cp -r "$ROOT/bench/fixture" "$d/work"
     (cd "$d/work" && git init -q . && git add -A && git -c user.email=b@b -c user.name=b commit -qm init)
     (cd "$d/work" && $TO claude -p "/goblin-stack:goblin $(prompt $t)" --plugin-dir "$plug" \
-      --model "$MODEL" --effort "$EFFORT" --permission-mode acceptEdits \
+      --model "$MODEL" --effort "$EFFORT" --permission-mode acceptEdits --setting-sources project,local --strict-mcp-config \
       --allowedTools "Bash Read Edit Write Glob Grep Skill Agent" \
       --output-format stream-json --verbose > "$d/run.json" 2> "$d/run.err")
     rc=$?; echo "ran $name $t exit=$rc"

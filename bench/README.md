@@ -9,6 +9,8 @@ RUNS=3 bench/run.sh               # repeat each task 3 times; the report adds av
 MODEL=claude-haiku-5-5 EFFORT=low TASKS="bug how" bench/run.sh
 ```
 
+Each run loads only the ref's plugin: `--setting-sources project,local --strict-mcp-config` drops your user plugins, synced claude.ai plugins, MCP servers and user rule files. Results from before 2026-12-13 had those loaded.
+
 Needs `claude` CLI logged in, `python3`, `git`. About 6 runs, roughly $1-2 and 10-15 minutes on Sonnet 5.5.
 
 **What runs.** A tiny Python todo CLI (`fixture/`) and five default tasks per ref: `bug` (id reused after `rm`), `feat` (due dates plus `ls --overdue`, large enough to trigger `spec`), `how` (explain the add-to-disk path), `vague` ("make the task list better": no right answer, so checks look at scope, tests and whether the answer states its choices; the one task where `spec` should fire), `recur` (flag names fixed, behaviour left open; checks month-end clamping, id uniqueness, rejection without a due date). A sixth task, `logic`, runs only when named (`TASKS="logic"`): due dates plus `ls --due-in N`, with one-digit months and days allowed. A natural implementation has edge-case bugs that example tests miss (string date compare, exclusive end, year rollover). The check runs 20 hidden `(today, N)` cases against the CLI, with `TASKS_TODAY` setting today. A correct reference passes 8/8 checks; a string-compare version passes 2/8 and an exclusive-end version 3/8. Each run is headless in a fresh copy of the fixture.
