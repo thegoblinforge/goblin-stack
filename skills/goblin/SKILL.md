@@ -69,6 +69,7 @@ Caveman talk. Write clean while drafting; cleanup pass won't fix it.
 - No em dash. No mid-sentence colon connector (colon before list OK).
 - Impact first: who it's for, what changes for them, what next maintainer inherits.
 - Every claim carries evidence or label: measured, inferred, guess.
+- Code changed → load Skill `goblin-stack:verify` and end the reply with its report block (`verify:` ... `props:`). No block = not done.
 - Never fabricate link, citation, or transcript reference. Never hand human a check you could run.
 - PR link as full `https://github.com/<owner>/<repo>/pull/<n>`.
 
