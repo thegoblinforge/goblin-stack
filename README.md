@@ -167,8 +167,8 @@ Tested 2026-12-10 with `bench/run.sh` on `claude-sonnet-5-5`, medium effort. It 
 | Props step only | $0.177 vs $0.173 | $0.240 vs $0.230 | 24/24 on both refs |
 | Always load `verify` | +12% | +13% | 24/24 on both refs |
 | Load `verify` only past a one-line fix (shipped) | $0.180 vs $0.180 | $0.242 vs $0.235 | 24/24 on both refs |
-| `logic` task (due-date window, hidden edge cases), 3 runs each | $0.223 vs $0.189 mean | - | 24/24 on both refs |
+| `logic` task (due-date window, hidden edge cases), 3 runs each, `4d46c38` vs props | $0.177 vs $0.200 mean | - | 24/24 on both refs |
 
 - Loading `verify` only past a one-line fix keeps cost level. Loading it on every task costs 12-13% more.
-- No quality gain is established yet. Every variant passed every check on both refs. The `logic` task (2026-12-13) was meant to test whether props catches a real logic defect. It did not get that far. Both refs had the same skill text, so its cost gap is noise. No run loaded `verify` or reported a `props:` line (0 of 6), and every run passed all 20 hidden cases without it.
+- No quality gain is established yet. Every variant passed every check on both refs. The `logic` task (2026-12-13) was meant to test whether props catches a real logic defect. It did not get that far. Against the last ref before props (`4d46c38`), no run loaded `verify` or reported a `props:` line (0 of 6), and every run passed all 20 hidden cases without it. The 13% cost gap is near the noise floor and does not come from props, which never ran.
 - Single runs vary by 20-40% in cost and turns.
